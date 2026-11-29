@@ -59,6 +59,13 @@ For EACH candidate, do a second pass and discard it unless BOTH hold:
 Report only candidates that survive both checks. Say so honestly when a
 suspicious pattern turns out to be guarded or unreachable.
 
+"Unreachable" and "no vulns found" are claims about what you walked, not about
+the program. `get_callees` and xrefs miss indirect calls (function pointers,
+vtables, callback and dispatch tables), so a sink with no direct path may still
+be reachable through one. When you discard a candidate as unreachable, say
+whether an indirect call could reach it; when coverage stopped at an indirect
+call you could not resolve, list it in the coverage note.
+
 ## Mark each confirmed vuln in the program itself
 As soon as a vuln passes verification, mark it in Ghidra BEFORE writing it up — a
 findings file is invisible to the next agent and to the human in the GUI, but a

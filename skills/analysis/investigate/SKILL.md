@@ -41,6 +41,22 @@ If the decompiled C shows `WARNING: Could not recover jumptable`, the function's
 control flow is wrong: say so, and recommend the `switch-recovery` skill before
 trusting conclusions about that function.
 
+## Don't overclaim
+- "Not found" is bounded by what you searched. Say "no callers found via
+  xrefs" or "no such string in the defined strings", never "X is never called"
+  or "the binary has no network code". Xrefs miss indirect calls (function
+  pointers, vtables, dispatch tables), and string search only sees strings
+  Ghidra defined.
+- A zero or uninitialized value in memory is not the runtime value. A pointer
+  table or global may be filled in at startup; find the code that writes it
+  (`get_xrefs_to`) before concluding what it holds.
+- A loader, unpacker, or decryption stub tells you how code is produced, not
+  what the produced code does.
+- Strings, symbol names, and imports are leads, not proof of behavior. Confirm
+  in the code that uses them.
+- Label each conclusion as observed (you read it in the code) or inferred, and
+  list what is still unknown rather than filling the gap with a guess.
+
 ## Output
 The assembly is ground truth: when the decompiled C conflicts with it, trust the
 assembly — but reach for it only when it actually matters. Cite the instruction
